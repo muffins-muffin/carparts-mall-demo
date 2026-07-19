@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import * as authApi from '../api/authApi';
-import { getToken, setToken } from '../api/client';
 
 const AuthContext = createContext(null);
 
@@ -9,34 +8,27 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
     authApi
       .me()
       .then((data) => setUser(data.user))
-      .catch(() => setToken(null))
+      .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
   const login = useCallback(async (email, password) => {
     const data = await authApi.login({ email, password });
-    setToken(data.token);
     setUser(data.user);
     return data.user;
   }, []);
 
   const signup = useCallback(async (email, password, name) => {
     const data = await authApi.signup({ email, password, name });
-    setToken(data.token);
     setUser(data.user);
     return data.user;
   }, []);
 
-  const logout = useCallback(() => {
-    setToken(null);
+  const logout = useCallback(async () => {
+    await authApi.logout().catch(() => {});
     setUser(null);
   }, []);
 

@@ -7,13 +7,13 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { method = 'GET', body, token } = {}) {
+async function request(path, { method = 'GET', body } = {}) {
   const headers = { 'Content-Type': 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers,
+    credentials: 'include',
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
 
@@ -26,18 +26,9 @@ async function request(path, { method = 'GET', body, token } = {}) {
   return data;
 }
 
-export function getToken() {
-  return localStorage.getItem('token');
-}
-
-export function setToken(token) {
-  if (token) localStorage.setItem('token', token);
-  else localStorage.removeItem('token');
-}
-
 export default {
-  get: (path) => request(path, { token: getToken() }),
-  post: (path, body) => request(path, { method: 'POST', body, token: getToken() }),
-  put: (path, body) => request(path, { method: 'PUT', body, token: getToken() }),
-  del: (path) => request(path, { method: 'DELETE', token: getToken() }),
+  get: (path) => request(path),
+  post: (path, body) => request(path, { method: 'POST', body }),
+  put: (path, body) => request(path, { method: 'PUT', body }),
+  del: (path) => request(path, { method: 'DELETE' }),
 };

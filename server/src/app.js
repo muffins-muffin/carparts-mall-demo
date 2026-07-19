@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const { clientOrigin } = require('./config/env');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -13,8 +14,9 @@ const wishlistRoutes = require('./routes/wishlist.routes');
 
 const app = express();
 
-app.use(cors({ origin: clientOrigin }));
+app.use(cors({ origin: clientOrigin, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 

@@ -38,8 +38,8 @@ export default function Navbar() {
     prevTotal.current = totalItems;
   }, [totalItems]);
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/');
   };
 
