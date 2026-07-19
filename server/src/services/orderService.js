@@ -17,6 +17,18 @@ async function checkout(userId, { shippingName, shippingPhone, shippingAddr }) {
 
   const totalAmount = cart.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
+  // Reserve stock atomically before charging, so two concurrent checkouts can't both
+  // pass the read-only check above and oversell the last units of the same product.
+  await prisma.$transaction(async (tx) => {
+    for (const item of cart.items) {
+      const result = await tx.product.updateMany({
+        where: { id: item.productId, stock: { gte: item.quantity } },
+        data: { stock: { decrement: item.quantity } },
+      });
+      if (result.count === 0) throw new ApiError(400, `Not enough stock for ${item.product.name}`);
+    }
+  });
+
   const order = await prisma.order.create({
     data: {
       userId,
@@ -47,21 +59,22 @@ async function checkout(userId, { shippingName, shippingPhone, shippingAddr }) {
   };
 
   if (chargeResult.success) {
-    // Stock is only committed and the cart only cleared once payment actually succeeds,
-    // so a failed charge leaves the cart intact for the user to retry.
+    // The cart is only cleared once payment actually succeeds, so a failed
+    // charge leaves it intact for the user to retry.
     await prisma.$transaction([
-      ...cart.items.map((item) =>
-        prisma.product.update({
-          where: { id: item.productId },
-          data: { stock: { decrement: item.quantity } },
-        })
-      ),
       prisma.cartItem.deleteMany({ where: { cartId: cart.id } }),
       prisma.order.update({ where: { id: order.id }, data: { status: 'paid' } }),
       prisma.payment.create({ data: paymentData }),
     ]);
   } else {
+    // Release the stock reserved above since the charge didn't go through.
     await prisma.$transaction([
+      ...cart.items.map((item) =>
+        prisma.product.update({
+          where: { id: item.productId },
+          data: { stock: { increment: item.quantity } },
+        })
+      ),
       prisma.order.update({ where: { id: order.id }, data: { status: 'failed' } }),
       prisma.payment.create({ data: paymentData }),
     ]);
