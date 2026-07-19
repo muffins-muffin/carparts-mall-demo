@@ -17,6 +17,8 @@ npm install
 # 2. 환경변수 설정
 cp .env.example server/.env
 # server/.env 의 JWT_SECRET을 임의의 긴 문자열로 변경하세요
+# RESEND_API_KEY / SENTRY_DSN은 선택사항 — 비워두면 이메일 발송/에러 모니터링이 조용히 비활성화됩니다
+# 프론트엔드 에러 모니터링을 켜려면 client/.env에 VITE_SENTRY_DSN 추가
 
 # 3. DB 마이그레이션 (최초 1회, 이후 스키마 변경 시에도 실행)
 npm run migrate

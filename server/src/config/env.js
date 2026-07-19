@@ -13,4 +13,7 @@ module.exports = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
   paymentProvider: process.env.PAYMENT_PROVIDER || 'mock',
+  resendApiKey: process.env.RESEND_API_KEY || '',
+  emailFrom: process.env.EMAIL_FROM || 'CarParts Mall <onboarding@resend.dev>',
+  sentryDsn: process.env.SENTRY_DSN || '',
 };

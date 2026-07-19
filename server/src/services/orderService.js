@@ -1,5 +1,6 @@
 const prisma = require('../prismaClient');
 const paymentProvider = require('./payments');
+const { sendOrderConfirmationEmail } = require('./emailService');
 const ApiError = require('../utils/ApiError');
 
 async function checkout(userId, { shippingName, shippingPhone, shippingAddr }) {
@@ -80,7 +81,9 @@ async function checkout(userId, { shippingName, shippingPhone, shippingAddr }) {
     ]);
   }
 
-  return getOrderById(order.id, userId);
+  const fullOrder = await getOrderById(order.id, userId);
+  if (chargeResult.success) await sendOrderConfirmationEmail(fullOrder);
+  return fullOrder;
 }
 
 async function getOrderById(orderId, userId, isAdmin = false) {
