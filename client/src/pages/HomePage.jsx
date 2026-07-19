@@ -142,6 +142,16 @@ export default function HomePage() {
           <div className="filter-group">
             <div className="filter-title">카테고리</div>
             <div className="filter-list">
+              <label className={`filter-item ${selectedCategories.size === 0 ? 'checked' : ''}`}>
+                <input
+                  type="checkbox"
+                  checked={selectedCategories.size === 0}
+                  onChange={() => setSelectedCategories(new Set())}
+                />
+                <span className="box" />
+                <span className="label">전체</span>
+                <span className="cnt">{allProducts.length}</span>
+              </label>
               {categories.map((c) => (
                 <label key={c.id} className={`filter-item ${selectedCategories.has(String(c.id)) ? 'checked' : ''}`}>
                   <input
